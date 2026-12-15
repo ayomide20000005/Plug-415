@@ -52,7 +52,6 @@ Plug 415/
 │   ├── DATABASE_SCHEMA.md
 │   ├── DATABASE_SCHEMA.sql
 │   └── CSC415_SUBMISSION_REPORT.md
-├── .env.example
 ├── .gitignore
 ├── run.bat                 # Windows one-command launcher
 └── run.sh                  # Linux/macOS one-command launcher
@@ -71,7 +70,7 @@ Plug 415/
 
 ### 1. Environment Configuration
 
-Copy `.env.example` to `.env` or generate a fresh `.env` with a secure `SECRET_KEY`:
+Generate a fresh local `.env` with a cryptographically secure `SECRET_KEY`:
 
 ```powershell
 python scripts/generate_secret.py --write-env
