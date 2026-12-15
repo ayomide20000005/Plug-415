@@ -7,7 +7,7 @@ import { ApiError, apiRequest, formatNaira } from '../services/api';
 import type { Product } from '../types';
 
 export const ProductDetailPage: React.FC = () => {
-  const { slug } = useParams<{ slug: string }>();
+  const { slug } = useParams<{ slug?: string }>();
   const { user, addToCart, notify } = useApp();
   const [product, setProduct] = useState<Product | null>(null);
   const [activeImage, setActiveImage] = useState<string | null>(null);
@@ -29,7 +29,7 @@ export const ProductDetailPage: React.FC = () => {
   }, [slug]);
 
   if (loading) {
-    return <div className="container"><div className="empty-state">Loading product details...</div></div>;
+    return <div className="container"><div className="empty-state">Loading product...</div></div>;
   }
 
   if (error || !product) {
@@ -37,7 +37,7 @@ export const ProductDetailPage: React.FC = () => {
       <div className="container">
         <div className="alert alert-error">{error || 'Product not found.'}</div>
         <Link to="/catalog" className="btn btn-secondary btn-sm">
-          <ArrowLeft size={15} /> Back to Catalogue
+          <ArrowLeft size={14} /> Catalogue
         </Link>
       </div>
     );
@@ -59,16 +59,16 @@ export const ProductDetailPage: React.FC = () => {
 
   return (
     <div className="container">
-      <div style={{ marginBottom: 16 }}>
+      <div style={{ marginBottom: 12 }}>
         <Link to="/catalog" className="btn btn-ghost btn-sm">
-          <ArrowLeft size={15} /> Back to Catalogue
+          <ArrowLeft size={14} /> Back to Catalogue
         </Link>
       </div>
 
       <div className="split-grid">
         <div>
           <div className="card" style={{ overflow: 'hidden' }}>
-            <div style={{ aspectRatio: '1 / 1', background: 'var(--surface-muted)' }}>
+            <div style={{ aspectRatio: '4 / 3', background: 'var(--surface-muted)' }}>
               {activeImage ? (
                 <img
                   src={activeImage}
@@ -77,24 +77,24 @@ export const ProductDetailPage: React.FC = () => {
                 />
               ) : (
                 <div className="product-thumb-placeholder">
-                  <Package size={64} />
+                  <Package size={56} />
                 </div>
               )}
             </div>
           </div>
 
           {product.images.length > 1 && (
-            <div style={{ display: 'flex', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
               {product.images.map((img) => (
                 <button
                   key={img.id}
                   type="button"
                   onClick={() => setActiveImage(img.image_url)}
                   style={{
-                    width: 72,
-                    height: 72,
+                    width: 64,
+                    height: 64,
                     padding: 0,
-                    borderRadius: 8,
+                    borderRadius: 7,
                     overflow: 'hidden',
                     border: activeImage === img.image_url ? '2px solid var(--primary)' : '1px solid var(--border)',
                     cursor: 'pointer',
@@ -109,12 +109,12 @@ export const ProductDetailPage: React.FC = () => {
 
         <div className="card">
           <div className="card-body">
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
               <Link to={`/category/${product.category_slug}`} className="badge badge-neutral">
                 {product.category_name}
               </Link>
               {product.is_official ? (
-                <span className="badge badge-blue">Official Departmental Merch</span>
+                <span className="badge badge-blue">Official</span>
               ) : (
                 <span className="badge badge-emerald">
                   <Store size={12} /> {product.store_name || product.owner_name}
@@ -124,37 +124,29 @@ export const ProductDetailPage: React.FC = () => {
             </div>
 
             <h1 className="page-title" style={{ marginBottom: 4 }}>{product.name}</h1>
-            <div className="muted" style={{ fontSize: '0.85rem', marginBottom: 14 }}>
-              SKU: {product.sku} &middot; Sold by {product.store_name || product.owner_name}
+            <div className="muted" style={{ fontSize: '0.82rem', marginBottom: 12 }}>
+              SKU: {product.sku} &middot; {product.store_name || product.owner_name}
             </div>
 
-            <div style={{ fontSize: '1.8rem', fontWeight: 800, marginBottom: 16 }}>
-              {formatNaira(product.price_kobo)}
-            </div>
-
-            <div style={{ marginBottom: 18 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+              <span style={{ fontSize: '1.6rem', fontWeight: 800 }}>
+                {formatNaira(product.price_kobo)}
+              </span>
               {outOfStock ? (
-                <div className="alert alert-error" style={{ marginBottom: 0 }}>
-                  This item is currently out of stock and cannot be purchased.
-                </div>
+                <span className="badge badge-danger">Out of Stock</span>
               ) : (
-                <div className="alert alert-success" style={{ marginBottom: 0 }}>
-                  Available in stock: <strong>{product.stock_quantity}</strong> unit(s) ready for campus collection.
-                </div>
+                <span className="badge badge-emerald">{product.stock_quantity} available</span>
               )}
             </div>
 
             {isOwn && (
-              <div className="alert alert-warning">
-                You own this listing. Sellers cannot purchase their own products.
+              <div className="alert alert-warning" style={{ marginBottom: 12 }}>
+                You own this listing and cannot purchase your own product.
               </div>
             )}
 
             {!outOfStock && !isOwn && (
-              <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 20 }}>
-                <label className="form-label" htmlFor="qty-input" style={{ margin: 0 }}>
-                  Qty
-                </label>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 16 }}>
                 <input
                   id="qty-input"
                   type="number"
@@ -165,7 +157,8 @@ export const ProductDetailPage: React.FC = () => {
                     setQty(Math.max(1, Math.min(product.stock_quantity, Number(e.target.value) || 1)))
                   }
                   className="form-input"
-                  style={{ width: 84 }}
+                  style={{ width: 76 }}
+                  aria-label="Quantity"
                 />
                 <button
                   type="button"
@@ -174,18 +167,18 @@ export const ProductDetailPage: React.FC = () => {
                   disabled={adding}
                   onClick={handleAdd}
                 >
-                  <ShoppingBag size={18} />
+                  <ShoppingBag size={17} />
                   {adding ? 'Adding...' : 'Add to Cart'}
                 </button>
               </div>
             )}
 
-            <hr style={{ border: 'none', borderTop: '1px solid var(--border)', margin: '18px 0' }} />
-
-            <h3 style={{ margin: '0 0 8px', fontSize: '1rem' }}>Description</h3>
-            <p className="muted" style={{ whiteSpace: 'pre-line', margin: 0 }}>
-              {product.description || 'No additional description provided.'}
-            </p>
+            <div style={{ borderTop: '1px solid var(--border)', paddingTop: 12 }}>
+              <div style={{ fontWeight: 700, fontSize: '0.86rem', marginBottom: 4 }}>Product Details</div>
+              <p className="muted" style={{ whiteSpace: 'pre-line', margin: 0, fontSize: '0.88rem' }}>
+                {product.description || 'No additional description provided.'}
+              </p>
+            </div>
           </div>
         </div>
       </div>

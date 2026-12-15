@@ -15,10 +15,12 @@ export const MainLayout: React.FC = () => {
       <footer className="footer">
         <div className="container footer-inner">
           <div>
-            <strong>Plug415</strong> — LAN-Based Campus Merchandise Marketplace (CSC 415)
+            <strong>Plug415</strong> &middot; Campus Marketplace
           </div>
-          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
-            {systemInfo && <span>LAN: {systemInfo.lan_url}</span>}
+          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
+            {systemInfo && (
+              <span>{systemInfo.mdns_active ? systemInfo.mdns_url : systemInfo.lan_url}</span>
+            )}
             <Link to="/catalog">Catalogue</Link>
             <Link to="/admin/login">Admin</Link>
           </div>

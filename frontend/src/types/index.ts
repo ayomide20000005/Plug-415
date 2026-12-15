@@ -155,4 +155,8 @@ export interface SystemInfo {
   lan_ips: string[];
   port: number;
   lan_url: string;
+  mdns_enabled?: boolean;
+  mdns_active?: boolean;
+  mdns_hostname?: string;
+  mdns_url?: string;
 }

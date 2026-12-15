@@ -32,52 +32,44 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
           <img src={product.main_image_url} alt={product.name} loading="lazy" />
         ) : (
           <div className="product-thumb-placeholder">
-            <Package size={40} />
+            <Package size={36} />
           </div>
         )}
+        <div className="product-thumb-badges">
+          <span className={`badge ${product.is_official ? 'badge-solid-blue' : 'badge-solid-dark'}`}>
+            {product.is_official ? 'Official' : product.store_name || 'Student'}
+          </span>
+          {outOfStock ? (
+            <span className="badge badge-danger">Sold Out</span>
+          ) : product.stock_quantity <= 3 ? (
+            <span className="badge badge-amber">{product.stock_quantity} left</span>
+          ) : null}
+        </div>
       </Link>
 
       <div className="product-card-body">
         <div className="product-meta">
           <span>{product.category_name}</span>
-          {product.is_official ? (
-            <span className="badge badge-blue">Official</span>
-          ) : (
-            <span className="badge badge-neutral">{product.store_name || 'Student Seller'}</span>
-          )}
+          {!outOfStock && <span>{product.stock_quantity} in stock</span>}
         </div>
 
         <Link to={`/product/${product.slug}`}>
-          <h3 className="product-title">{product.name}</h3>
+          <h3 className="product-title" title={product.name}>{product.name}</h3>
         </Link>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <div className="product-footer">
           <span className="product-price">{formatNaira(product.price_kobo)}</span>
-          {outOfStock ? (
-            <span className="badge badge-danger">Out of Stock</span>
-          ) : product.stock_quantity <= 3 ? (
-            <span className="badge badge-amber">Only {product.stock_quantity} left</span>
-          ) : (
-            <span className="badge badge-emerald">{product.stock_quantity} in stock</span>
-          )}
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            disabled={adding || outOfStock || isOwn}
+            onClick={handleAdd}
+            title={isOwn ? 'Your listing' : outOfStock ? 'Out of stock' : 'Add to cart'}
+          >
+            <ShoppingBag size={14} />
+            {isOwn ? 'Yours' : outOfStock ? 'Out' : adding ? '...' : 'Add'}
+          </button>
         </div>
-
-        <button
-          type="button"
-          className="btn btn-primary btn-sm"
-          style={{ width: '100%', marginTop: 4 }}
-          disabled={adding || outOfStock || isOwn}
-          onClick={handleAdd}
-        >
-          <ShoppingBag size={15} />
-          {isOwn
-            ? 'Your Listing'
-            : outOfStock
-            ? 'Unavailable'
-            : adding
-            ? 'Adding...'
-            : 'Add to Cart'}
-        </button>
       </div>
     </div>
   );
