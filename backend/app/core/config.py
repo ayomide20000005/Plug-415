@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     # Local Network mDNS (Multicast DNS)
     MDNS_ENABLED: bool = True
     MDNS_HOSTNAME: str = "plug415"
+    MDNS_ADVERTISE_PORT: int = 80
 
     DATABASE_URL: str = "sqlite:///./data/plug415.db"
     SQLITE_BUSY_TIMEOUT_MS: int = 5000

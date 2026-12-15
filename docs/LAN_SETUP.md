@@ -10,11 +10,11 @@ When Plug415 is running on `0.0.0.0:8000`, all three URLs point to the exact sam
 
 | Access Method | URL | When to Use |
 |---|---|---|
+| **mDNS Hostname (LAN)** | `http://plug415.local` | Easiest link for classmates on the same Wi-Fi (no IP or port needed after running `setup_lan_firewall.bat`) |
+| **LAN IP Address (Fallback)** | `http://<HOST_LAN_IP>` or `http://<HOST_LAN_IP>:8000` | Universal fallback on devices or routers that restrict mDNS multicast |
 | **Localhost (Host PC)** | `http://127.0.0.1:8000` | Testing directly on the host laptop |
-| **mDNS Hostname (LAN)** | `http://plug415.local:8000` | Easy hostname for classmates on the same Wi-Fi without typing an IP |
-| **LAN IP Address (Fallback)** | `http://<HOST_LAN_IP>:8000` | Universal fallback on devices or routers that restrict mDNS multicast |
 
-> **Port Note:** Plug415 retains its configured backend port (`8000`) without requiring a reverse proxy or administrator-privileged port 80 binding. Always include `:8000` (e.g., `http://plug415.local:8000`).
+> **Port 80 Forwarding:** Plug415 runs on port `8000` without needing admin privileges, while `setup_lan_firewall.bat` configures Windows' built-in `netsh interface portproxy` (`0.0.0.0:80 → 127.0.0.1:8000`) so `http://plug415.local` works without typing `:8000` (and `:8000` continues to work too).
 
 ---
 
@@ -63,8 +63,9 @@ Plug415 works on any standard IPv4 local network:
 
 ## 5. Host Firewall Configuration (Windows, Linux, macOS)
 
-Two local network ports are needed on the host computer:
-- **TCP `8000`**: Plug415 HTTP server (frontend + API + uploaded images)
+Three local network permissions are configured by `setup_lan_firewall.bat`:
+- **TCP `80`**: Standard HTTP port (`http://plug415.local`, forwarded to `127.0.0.1:8000`)
+- **TCP `8000`**: Direct FastAPI backend port (`http://<HOST_LAN_IP>:8000`)
 - **UDP `5353`**: Multicast DNS (mDNS) for `plug415.local` hostname advertisement
 
 ### Windows (One-Click Script)

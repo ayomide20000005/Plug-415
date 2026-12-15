@@ -28,9 +28,10 @@ class MDNSAdvertiser:
 
     @property
     def url(self) -> str:
-        if settings.APP_PORT == 80:
+        port = settings.MDNS_ADVERTISE_PORT or settings.APP_PORT
+        if port == 80:
             return f"http://{self.hostname_fqdn}"
-        return f"http://{self.hostname_fqdn}:{settings.APP_PORT}"
+        return f"http://{self.hostname_fqdn}:{port}"
 
     @property
     def is_active(self) -> bool:
@@ -72,15 +73,16 @@ class MDNSAdvertiser:
         server_fqdn = f"{self.hostname_fqdn}."
         service_name = f"{settings.APP_NAME} Campus Marketplace._http._tcp.local."
 
+        advertise_port = settings.MDNS_ADVERTISE_PORT or settings.APP_PORT
         self._service_info = ServiceInfo(
             type_="_http._tcp.local.",
             name=service_name,
             addresses=packed_addresses,
-            port=settings.APP_PORT,
+            port=advertise_port,
             properties={
                 b"app": settings.APP_NAME.encode("utf-8"),
                 b"path": b"/",
-                b"port": str(settings.APP_PORT).encode("utf-8"),
+                b"port": str(advertise_port).encode("utf-8"),
             },
             server=server_fqdn,
         )
