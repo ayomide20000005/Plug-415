@@ -1,7 +1,8 @@
-"""System status and LAN access information routes."""
+"""System status and LAN / mDNS access information routes."""
 from fastapi import APIRouter
 
 from app.core.config import settings
+from app.core.mdns import mdns_advertiser
 from app.core.network import get_lan_ipv4_addresses, get_primary_lan_ip
 
 router = APIRouter(prefix="/api/system", tags=["System"])
@@ -22,9 +23,14 @@ def get_system_info():
         "lan_ips": all_ips,
         "port": settings.APP_PORT,
         "lan_url": f"http://{primary_ip}:{settings.APP_PORT}",
+        "mdns_enabled": settings.MDNS_ENABLED,
+        "mdns_active": mdns_advertiser.is_active,
+        "mdns_hostname": mdns_advertiser.hostname_fqdn,
+        "mdns_url": mdns_advertiser.url,
+        "mdns_error": mdns_advertiser.last_error,
     }
 
 
 @router.get("/health")
 def health_check():
-    return {"status": "ok", "app": settings.APP_NAME}
+    return {"status": "ok", "app": settings.APP_NAME, "mdns_active": mdns_advertiser.is_active}

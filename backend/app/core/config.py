@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     APP_HOST: str = "0.0.0.0"
     APP_PORT: int = 8000
 
+    # Local Network mDNS (Multicast DNS)
+    MDNS_ENABLED: bool = True
+    MDNS_HOSTNAME: str = "plug415"
+
     DATABASE_URL: str = "sqlite:///./data/plug415.db"
     SQLITE_BUSY_TIMEOUT_MS: int = 5000
 

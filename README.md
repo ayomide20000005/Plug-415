@@ -127,11 +127,12 @@ chmod +x run.sh
 ./run.sh
 ```
 
-FastAPI binds to `0.0.0.0:8000`, serves the built React frontend from `frontend/dist`, serves uploaded images from `/uploads`, and prints the host computer's LAN URL on startup, e.g.:
+FastAPI binds to `0.0.0.0:8000`, starts the built-in mDNS (`zeroconf`) responder for `plug415.local`, serves the built React frontend from `frontend/dist`, serves uploaded images from `/uploads`, and prints all access URLs on startup:
 
 ```text
-  Local URL:  http://127.0.0.1:8000
-  LAN URL:    http://192.168.1.105:8000
+  Local URL:     http://127.0.0.1:8000
+  LAN IP URL:    http://192.168.1.105:8000
+  mDNS URL:      http://plug415.local:8000
 ```
 
 ### Development Mode (Hot Reload)
@@ -152,8 +153,8 @@ FastAPI binds to `0.0.0.0:8000`, serves the built React frontend from `frontend/
 ## Accessing from Other LAN Devices
 
 1. Connect the host laptop and classmates' phones/laptops to the same Wi-Fi router, lab switch, or mobile hotspot.
-2. Allow inbound TCP traffic on port `8000` in the host firewall (see [docs/LAN_SETUP.md](docs/LAN_SETUP.md)).
-3. Open `http://<HOST_LAN_IP>:8000` in any browser on the network.
+2. On Windows, run `setup_lan_firewall.bat` once (allows inbound **TCP 8000** for HTTP and **UDP 5353** for mDNS `plug415.local`).
+3. Open **`http://plug415.local:8000`** in any mDNS-capable browser on the network, or use **`http://<HOST_LAN_IP>:8000`** as a universal fallback (see [docs/LAN_SETUP.md](docs/LAN_SETUP.md) for OS-specific `.local` notes).
 
 ---
 

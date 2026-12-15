@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api import admin, auth, cart, catalog, checkout, orders, seller, system, wallet
 from app.core.config import settings
+from app.core.mdns import mdns_advertiser
 from app.core.network import get_primary_lan_ip
 from app.core.uploads import ensure_upload_dirs
 from app.database.init_db import init_database
@@ -17,13 +18,21 @@ async def lifespan(_app: FastAPI):
     ensure_upload_dirs()
     init_database(seed_demo=True)
     lan_ip = get_primary_lan_ip()
-    print("=" * 60)
+    mdns_ok = await mdns_advertiser.start()
+    print("=" * 64)
     print(f"  {settings.APP_NAME} — LAN Campus Merchandise Marketplace")
-    print(f"  Local URL:  http://127.0.0.1:{settings.APP_PORT}")
-    print(f"  LAN URL:    http://{lan_ip}:{settings.APP_PORT}")
-    print(f"  API Docs:   http://{lan_ip}:{settings.APP_PORT}/docs")
-    print("=" * 60)
-    yield
+    print(f"  Local URL:     http://127.0.0.1:{settings.APP_PORT}")
+    print(f"  LAN IP URL:    http://{lan_ip}:{settings.APP_PORT}")
+    if mdns_ok:
+        print(f"  mDNS URL:      {mdns_advertiser.url}  (advertising {mdns_advertiser.hostname_fqdn} -> {lan_ip})")
+    else:
+        print(f"  mDNS Status:   Unavailable ({mdns_advertiser.last_error}) — use LAN IP URL above")
+    print(f"  API Docs:      http://{lan_ip}:{settings.APP_PORT}/docs")
+    print("=" * 64)
+    try:
+        yield
+    finally:
+        await mdns_advertiser.stop()
 
 
 app = FastAPI(
