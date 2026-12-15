@@ -492,7 +492,27 @@ def admin_update_product(
             raise HTTPException(status_code=400, detail="Invalid status.")
         prod.status = payload.status
     if payload.main_image_url is not None:
-        prod.main_image_url = payload.main_image_url
+        prod.main_image_url = payload.main_image_url or None
+
+    if payload.main_image_url is not None or payload.additional_image_urls is not None:
+        urls = []
+        if prod.main_image_url:
+            urls.append(prod.main_image_url)
+        for u in (payload.additional_image_urls or []):
+            if u and u not in urls:
+                urls.append(u)
+        prod.images.clear()
+        db.flush()
+        for idx, url in enumerate(urls):
+            db.add(
+                ProductImage(
+                    product_id=prod.id,
+                    image_url=url,
+                    alt_text=prod.name,
+                    sort_order=idx,
+                    is_primary=(idx == 0),
+                )
+            )
 
     log_admin_action(
         db,
@@ -500,7 +520,12 @@ def admin_update_product(
         "product_updated",
         "product",
         prod.id,
-        {"name": prod.name, "stock": prod.stock_quantity, "status": prod.status},
+        {
+            "name": prod.name,
+            "price_kobo": int(prod.price_kobo),
+            "stock": prod.stock_quantity,
+            "status": prod.status,
+        },
         request.client.host if request.client else None,
     )
     db.commit()
